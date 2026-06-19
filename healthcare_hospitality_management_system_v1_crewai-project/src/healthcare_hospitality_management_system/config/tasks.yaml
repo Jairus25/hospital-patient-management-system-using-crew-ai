@@ -1,0 +1,250 @@
+---
+patient_analysis_task:
+  description: |-
+    Analyze the complete patient profile below and produce a structured JSON risk assessment.
+
+    Patient Details:
+    - Name: {patient_name}
+    - Age: {patient_age}
+    - Gender: {patient_gender}
+    - Medical History: {medical_history}
+    - Allergies: {allergies}
+    - Current Medications: {current_medications}
+
+    Upcoming Test: {test_name}
+
+    Your responsibilities:
+    1. Review all demographics, medical history, allergies, and medications.
+    2. Identify possible preparation concerns specific to {test_name}.
+    3. Determine the patient risk level (Low / Medium / High / Critical).
+    4. Highlight any missing or incomplete information that could impact patient safety.
+    5. Flag any potential drug interactions or allergy conflicts.
+
+    Output a valid JSON object with this exact structure:
+    {
+      "risk_level": "",
+      "conditions": [],
+      "allergies": [],
+      "current_medications": [],
+      "important_observations": [],
+      "missing_information": []
+    }
+  expected_output: 'A valid JSON object containing: risk_level (Low/Medium/High/Critical),
+    conditions array, allergies array, current_medications array, important_observations
+    array with clinical flags and preparation concerns, and missing_information array
+    listing any gaps in the patient record.'
+  agent: senior_medical_intake_analyst
+test_preparation_task:
+  description: |-
+    Using the patient risk analysis from the previous task, generate complete preparation instructions for {patient_name} for their upcoming {test_name}.
+
+    Your responsibilities:
+    1. Explain fasting requirements (duration, what counts as fasting).
+    2. Explain hydration requirements (what can/cannot be consumed).
+    3. Provide arrival time instructions (how early to arrive).
+    4. Specify clothing recommendations (e.g., avoid metal for MRI).
+    5. List prohibited activities before the test (e.g., no exercise, no smoking).
+    6. List all required documents to bring (ID, referral, insurance, past reports).
+    7. Include any test-specific special instructions relevant to the test type.
+
+    Output a valid JSON object with this exact structure:
+    {
+      "test_name": "",
+      "fasting_requirements": "",
+      "hydration_requirements": "",
+      "arrival_time": "",
+      "clothing_recommendations": "",
+      "prohibited_activities": [],
+      "required_documents": [],
+      "preparation_steps": []
+    }
+  expected_output: A valid JSON object with complete preparation instructions including
+    fasting requirements, hydration guidance, arrival time, clothing recommendations,
+    prohibited activities list, required documents list, and numbered preparation
+    steps tailored to the specific test and patient profile.
+  agent: diagnostic_test_preparation_specialist
+  context:
+  - patient_analysis_task
+medication_guidance_task:
+  description: |-
+    Using the patient risk analysis from the earlier task and the prescription details below, explain each prescribed medication to {patient_name} in clear, patient-friendly language.
+
+    Prescription Details:
+    - Prescribed Medicines: {prescribed_medicines}
+    - Special Instructions from Doctor: {special_instructions}
+
+    STRICT RULES — You MUST follow these without exception:
+    - NEVER add, modify, or remove any medicine from the prescription.
+    - NEVER recommend new medications.
+    - ONLY explain what has been prescribed by the doctor.
+    - Always remind the patient to consult their doctor before making any changes.
+
+    HANDLING UNRECOGNIZED OR UNCLEAR MEDICINES:
+    - If a medicine name is unrecognized or unclear, STILL include it in the output JSON.
+    - For unrecognized medicines, set purpose to "Please consult your doctor or pharmacist for details on this medication."
+    - For unrecognized medicines, set dosage, timing, precautions, and storage to "As directed by your doctor."
+    - NEVER skip a medicine or refuse to output the JSON — always produce the full structured output.
+
+    For each medication, explain:
+    1. What it is and its purpose (in simple terms).
+    2. Dosage and how to take it.
+    3. Best timing (with food, before sleep, etc.).
+    4. Important precautions and side effects to watch for.
+    5. Storage instructions.
+
+    Output a valid JSON object with this exact structure:
+    {
+      "medications": [
+        {
+          "name": "",
+          "purpose": "",
+          "dosage": "",
+          "timing": "",
+          "precautions": "",
+          "storage": ""
+        }
+      ],
+      "general_reminder": ""
+    }
+  expected_output: A valid JSON object with a medications array where each entry contains
+    name, purpose (plain language or "Please consult your doctor" if unrecognized),
+    dosage, timing, precautions, and storage instructions for every prescribed medicine
+    without exception, plus a general_reminder field reminding the patient to consult
+    their doctor before any changes.
+  agent: prescription_communication_specialist
+  context:
+  - patient_analysis_task
+diet_recommendation_task:
+  description: |-
+    Based on the patient risk analysis and test preparation instructions from prior tasks, generate detailed pre-test diet recommendations for {patient_name}.
+
+    Patient Context:
+    - Medical History: {medical_history}
+    - Allergies: {allergies}
+    - Current Medications: {current_medications}
+    - Upcoming Test: {test_name}
+
+    Your responsibilities:
+    1. List foods that are safe and allowed before the test.
+    2. List foods and beverages that must be avoided and explain why.
+    3. Provide a suggested meal schedule (e.g., last meal timing, light snack windows).
+    4. Specify water and fluid intake guidance.
+    5. Note any special dietary precautions due to the patient's allergies or medical conditions.
+    6. Ensure recommendations do not conflict with current medications.
+
+    Output a valid JSON object with this exact structure:
+    {
+      "foods_allowed": [],
+      "foods_to_avoid": [],
+      "meal_schedule": "",
+      "water_intake": "",
+      "precautions": []
+    }
+  expected_output: A valid JSON object with foods_allowed array, foods_to_avoid array
+    (with reasons), meal_schedule string describing timing, water_intake guidance
+    string, and precautions array listing any special dietary warnings based on the
+    patient's allergies, conditions, and medications.
+  agent: clinical_nutrition_advisor
+  context:
+  - patient_analysis_task
+  - test_preparation_task
+risk_and_compliance_validation_task:
+  description: |-
+    Review and cross-validate ALL outputs from the Patient Analysis, Test Preparation, Diet Recommendation, and Medication Guidance tasks for {patient_name}'s upcoming {test_name}.
+
+    Your responsibilities:
+    1. Verify that all recommendations are consistent with each other and with the patient's medical profile.
+    2. Check for any contraindications between current medications and the test procedure.
+    3. Check for any conflicts between diet recommendations and medications.
+    4. Verify that allergies have been correctly factored into all recommendations.
+    5. Flag any missing critical patient information that could impact safety.
+    6. Identify any gaps, inconsistencies, or safety risks across all agent outputs.
+    7. Produce a final safety status and list of actionable warnings.
+
+    Output a valid JSON object with this exact structure:
+    {
+      "safety_status": "",
+      "overall_assessment": "",
+      "warnings": [],
+      "contraindications_found": [],
+      "consistency_issues": [],
+      "recommendations": [],
+      "cleared_for_appointment": true
+    }
+  expected_output: A valid JSON object with safety_status (Safe/Caution/At Risk),
+    overall_assessment summary, warnings array, contraindications_found array, consistency_issues
+    array, recommendations array for clinical staff, and cleared_for_appointment boolean
+    indicating whether the patient is cleared to proceed.
+  agent: healthcare_safety_and_compliance_officer
+  context:
+  - patient_analysis_task
+  - test_preparation_task
+  - diet_recommendation_task
+  - medication_guidance_task
+patient_summary_report_task:
+  description: |-
+    Combine all outputs from every prior task to generate a comprehensive, patient-friendly final report for {patient_name}.
+
+    The report must be written in warm, clear, empathetic language — avoiding medical jargon wherever possible. Structure it with the following clearly labeled sections:
+
+    1. **Patient Information** — Name, age, gender (if gender is not provided, omit the gender line entirely).
+    2. **Scheduled Test** — Test name and type.
+    3. **Medical Observations** — Key findings from the patient analysis (simplified).
+    4. **Risk Assessment** — Risk level and what it means for the patient.
+    5. **Preparation Instructions** — Step-by-step what to do before the appointment.
+    6. **Diet Recommendations** — What to eat, avoid, and when.
+    7. **Medication Guidance** — Plain-language explanation of each prescribed medicine. If a medicine was flagged as unrecognized, include it and note the patient should ask their doctor or pharmacist for details.
+    8. **Safety Warnings** — Any flagged warnings or special precautions highlighted clearly.
+    9. **Pre-Appointment Checklist** — A simple ✅ checklist of everything the patient must do/bring.
+    10. **Contact & Support** — Remind patient to contact the hospital if they have questions.
+
+    The report should make the patient feel informed, supported, and prepared for their appointment.
+  expected_output: A well-structured, comprehensive patient report in clear markdown
+    format covering all 10 sections. Gender is omitted if not provided. Medication
+    section always lists every prescribed medicine — noting "ask your doctor or pharmacist"
+    for unrecognized ones rather than skipping them. Written in warm, patient-friendly
+    language with no medical jargon.
+  agent: healthcare_communication_specialist
+  context:
+  - patient_analysis_task
+  - test_preparation_task
+  - diet_recommendation_task
+  - medication_guidance_task
+  - risk_and_compliance_validation_task
+html_email_generation_task:
+  description: |-
+    Convert the finalized Patient Summary Report into a professionally designed, fully responsive HTML email for {patient_name}.
+
+    Email Requirements:
+    - Subject line: Clear, professional, referencing the patient's name and test name.
+    - Branding: Professional medical color scheme (blues/whites/greens).
+    - Layout: Fully responsive using CSS media queries for both mobile (max-width: 600px) and desktop.
+    - Visual hierarchy:
+      * Header with hospital logo placeholder and tagline.
+      * Prominent test details card (test name and type) with a colored border.
+      * Color-coded sections: safety warnings in red (#c0392b background, white text), preparation steps in blue (#2980b9), diet in green (#27ae60).
+      * ✅ Checklist section with each item on its own styled row.
+      * Footer with a note: "Please contact your hospital for appointment queries." — do NOT use placeholder emails or phone numbers.
+    - Safety warnings must be in a visually prominent highlighted box.
+    - Preparation steps must be numbered with an ordered list.
+    - Tone: Professional, warm, reassuring.
+    - Use double quotes for all HTML attributes (valid HTML).
+    - The HTML must be complete, valid, inline-CSS compatible, and ready for direct SMTP delivery.
+    - All content must be populated from the patient summary — no placeholder values in the body.
+
+    Output a valid JSON object with this exact structure:
+    {
+      "subject": "",
+      "html_email": ""
+    }
+
+    The html_email value must be the complete HTML string using only double quotes for attributes.
+  expected_output: 'A valid JSON object with a professional subject line and a complete
+    responsive HTML email string. Must include: branded header, test details card,
+    color-coded sections (red warnings, blue prep, green diet), numbered preparation
+    steps, styled ✅ checklist, mobile-responsive CSS media queries, and a footer with
+    a generic contact note (no placeholder emails/phones). All patient data populated,
+    no placeholder values in the body.'
+  agent: hospital_communication_manager
+  context:
+  - patient_summary_report_task
